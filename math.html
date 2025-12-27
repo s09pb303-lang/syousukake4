@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>マイケル算数道場〜小４小数編〜</title>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --accent: #FFC107;
+            --error: #F44336;
+            --bg: #FFFFFF;
+            --dojo-black: #1A1A1A;
+        }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+            background-color: #f8f8f8;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .dojo-title {
+            font-family: 'Kanteiryu', 'HG勘亭流', 'Yu Mincho', 'MS PMincho', serif;
+            font-weight: 900;
+            color: var(--dojo-black);
+            font-size: 64px;
+            margin: 10px 0;
+            text-align: center;
+            line-height: 1.1;
+            letter-spacing: -5px;
+            display: inline-block;
+            transform: scaleY(1.2);
+            padding: 20px;
+        }
+
+        .sub-title {
+            font-family: 'Hiragino Kaku Gothic ProN', sans-serif;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            letter-spacing: 1px;
+            display: block;
+            margin-top: 10px;
+            transform: scaleY(0.83);
+        }
+
+        #game-container {
+            position: relative;
+            width: 95%;
+            max-width: 700px;
+            background: white;
+            margin-top: 10px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px 20px 20px 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .home-back-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: #eee;
+            color: #666;
+            border: none;
+            padding: 5px 12px;
+            font-size: 14px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        #timer {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--error);
+            background: #FFEBEE;
+            padding: 5px 20px;
+            border-radius: 50px;
+        }
+
+        #stats {
+            font-size: 18px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        #question-box {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 30px 0;
+            padding: 20px;
+            background: #FFF9C4;
+            border-radius: 15px;
+            min-height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #f0f0f0;
+        }
+
+        #choices-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px #1976D2;
+        }
+
+        .choice-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .choice-btn.wrong {
+            background-color: #BDBDBD;
+            box-shadow: 0 4px #9E9E9E;
+        }
+
+        #start-screen, #result-screen {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .course-btns {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .big-btn {
+            padding: 20px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 6px #388E3C;
+            cursor: pointer;
+        }
+
+        #result-screen { display: none; padding: 20px; text-align: center; }
+        
+        .result-course-name { font-size: 20px; color: #666; font-weight: bold; }
+        .result-title { font-size: 48px; color: var(--dojo-black); margin-top: 5px; font-weight: 900; }
+        
+        .comment-box { 
+            background: #f0f7ff; 
+            padding: 20px; 
+            border-radius: 15px; 
+            margin: 20px 0;
+            font-size: 20px;
+            line-height: 1.6;
+            color: #1a3a5a;
+            border: 1px solid #d0e0f0;
+            max-width: 550px;
+        }
+
+        .shake { animation: shake 0.3s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <h1 class="dojo-title">マイケル算数道場<br><span class="sub-title">〜小４小数編〜</span></h1>
+        <p style="font-size: 20px; color: #666;">コースをえらんで修行開始！</p>
+        <div class="course-btns">
+            <button class="big-btn" onclick="startGame(1)">1分コース</button>
+            <button class="big-btn" onclick="startGame(3)">3分コース</button>
+            <button class="big-btn" onclick="startGame(5)">5分コース</button>
+            <button class="big-btn" onclick="startGame(10)">10分コース</button>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <button class="home-back-btn" onclick="confirmBackToHome()">× やめる</button>
+        <div id="header">
+            <div id="stats">
+                せいかい: <span id="correct-count">0</span> | ミス: <span id="incorrect-count">0</span>
+            </div>
+            <div id="timer">--:--</div>
+        </div>
+        <div id="question-box">READY?</div>
+        <div id="choices-grid"></div>
+        <div id="feedback" style="margin-top: 15px; height: 35px; font-size: 24px; font-weight: bold;"></div>
+    </div>
+
+    <div id="result-screen">
+        <div class="result-course-name" id="display-course">--分コース</div>
+        <div class="result-title">修行終了！</div>
+        <div class="result-score" id="final-stats" style="font-size: 26px; font-weight: bold; margin: 15px 0;"></div>
+        <div class="comment-box" id="result-comment"></div>
+        <button class="big-btn" style="background: var(--secondary); box-shadow: 0 6px #1565C0;" onclick="location.reload()">もう一度 修行する</button>
+    </div>
+
+    <script>
+        let timeLeft = 0;
+        let initialTime = 0;
+        let score = 0;
+        let mistakes = 0;
+        let currentAnswer = 0;
+        let gameActive = false;
+        let timerId = null;
+        let audioCtx = null;
+        let courseName = "";
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        // --- ホイッスルの音 (終了合図) ---
+        function playWhistle() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            
+            // ピーッ！という2つの高い音を混ぜる
+            [2500, 2520].forEach(freq => {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(freq, now);
+                
+                // 震えるような音の揺れを再現
+                let lfo = audioCtx.createOscillator();
+                lfo.frequency.setValueAtTime(30, now);
+                let lfoGain = audioCtx.createGain();
+                lfoGain.gain.setValueAtTime(10, now);
+                lfo.connect(lfoGain);
+                lfoGain.connect(osc.frequency);
+                lfo.start();
+
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.1, now + 0.05);
+                gain.gain.setValueAtTime(0.1, now + 0.6);
+                gain.gain.linearRampToValueAtTime(0, now + 0.8);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(now + 0.8);
+                lfo.stop(now + 0.8);
+            });
+        }
+
+        function playTone(freq, type, duration, vol=0.1) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function generateProblem() {
+            const types = ['mul_1', 'mul_2', 'mul_3', 'mul_4', 'div_1', 'div_2', 'div_3', 'div_4', 'div_5', 'int_div'];
+            let maxTypeIndex = Math.min(Math.floor(score / 4) + 2, types.length);
+            const type = types[Math.floor(Math.random() * maxTypeIndex)];
+            
+            let q, a;
+            switch(type) {
+                case 'mul_1': let m1 = (Math.floor(Math.random()*9)+1)/10; let m2 = Math.floor(Math.random()*9)+2; q = `${m1} × ${m2}`; a = m1*m2; break;
+                case 'mul_2': let m3 = (Math.floor(Math.random()*89)+11)/10; let m4 = Math.floor(Math.random()*8)+2; q = `${m3} × ${m4}`; a = m3*m4; break;
+                case 'mul_3': let m5 = (Math.floor(Math.random()*200)+100)/10; let m6 = Math.floor(Math.random()*30)+11; q = `${m5} × ${m6}`; a = m5*m6; break;
+                case 'mul_4': let m7 = (Math.floor(Math.random()*800)+100)/10; let m8 = (Math.floor(Math.random()*8)+2)*10; q = `${m7} × ${m8}`; a = m7*m8; break;
+                case 'div_1': let d2 = Math.floor(Math.random()*4)+2; let d1 = (Math.floor(Math.random()*9)+1)*d2/10; q = `${d1.toFixed(1)} ÷ ${d2}`; a = d1/d2; break;
+                case 'div_2': let d1b = (Math.floor(Math.random()*15)+1)*3/10; q = `${d1b.toFixed(1)} ÷ 3`; a = d1b/3; break;
+                case 'div_3': let d1c = (Math.floor(Math.random()*100)+20)*5/10; q = `${d1c.toFixed(1)} ÷ 5`; a = d1c/5; break;
+                case 'div_4': let d1d = (Math.floor(Math.random()*200)+50)*4/100; q = `${d1d.toFixed(2)} ÷ 4`; a = d1d/4; break;
+                case 'div_5': let d1e = (Math.floor(Math.random()*9)+1)*53/1000; q = `${d1e.toFixed(3)} ÷ 53`; a = d1e/53; break;
+                case 'int_div': let d10 = [2, 4, 5, 8][Math.floor(Math.random()*4)]; let d9 = Math.floor(Math.random()*10)+1; if (d9%d10===0) d9++; q = `${d9} ÷ ${d10}`; a = d9/d10; break;
+                default: q = "1.2 × 2"; a = 2.4;
+            }
+            currentAnswer = parseFloat(a.toFixed(4));
+            document.getElementById('question-box').textContent = q + " = ?";
+            makeChoices(currentAnswer);
+        }
+
+        function makeChoices(correct) {
+            let choices = new Set();
+            choices.add(correct);
+            while(choices.size < 6) {
+                let seed = Math.random();
+                let decoy;
+                if (seed < 0.3) decoy = correct * 10;
+                else if (seed < 0.55) decoy = correct / 10;
+                else if (seed < 0.8) { let offset = (Math.floor(Math.random()*5)+1); decoy = Math.random()<0.5 ? correct+offset : Math.abs(correct-offset); }
+                else if (seed < 0.9) decoy = 1000000; 
+                else decoy = correct + 0.1;
+                decoy = parseFloat(decoy.toFixed(4));
+                if (decoy >= 0) choices.add(decoy); 
+            }
+            const grid = document.getElementById('choices-grid');
+            grid.innerHTML = '';
+            Array.from(choices).sort(() => Math.random() - 0.5).forEach(c => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.textContent = c;
+                btn.onclick = () => checkAnswer(c, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(val, btn) {
+            if (!gameActive || btn.classList.contains('wrong')) return;
+            if (val === currentAnswer) {
+                score++;
+                playTone(660, 'sine', 0.2, 0.08); setTimeout(() => playTone(880, 'sine', 0.3, 0.08), 50);
+                document.getElementById('correct-count').textContent = score;
+                document.getElementById('feedback').textContent = "ナイス！からあげあげる！";
+                document.getElementById('feedback').style.color = "green";
+                generateProblem();
+            } else {
+                mistakes++;
+                playTone(150, 'sawtooth', 0.4, 0.1);
+                document.getElementById('incorrect-count').textContent = mistakes;
+                document.getElementById('feedback').textContent = "ファイト！がんばれ！";
+                document.getElementById('feedback').style.color = "red";
+                btn.classList.add('wrong');
+                document.getElementById('question-box').classList.add('shake');
+                setTimeout(() => document.getElementById('question-box').classList.remove('shake'), 300);
+            }
+        }
+
+        function startGame(mins) {
+            initAudio();
+            courseName = mins + "分コース";
+            initialTime = mins * 60;
+            timeLeft = initialTime;
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+            gameActive = true;
+            score = 0; mistakes = 0;
+            document.getElementById('correct-count').textContent = "0";
+            document.getElementById('incorrect-count').textContent = "0";
+            document.getElementById('feedback').textContent = "";
+            generateProblem();
+            if (timerId) clearInterval(timerId);
+            timerId = setInterval(() => {
+                timeLeft--;
+                let m = Math.floor(timeLeft/60); let s = timeLeft%60;
+                document.getElementById('timer').textContent = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                if (timeLeft <= 0) endGame();
+            }, 1000);
+        }
+
+        function confirmBackToHome() {
+            if (confirm("修行を中断して、最初の画面にもどりますか？")) { location.reload(); }
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(timerId);
+            playWhistle(); // 終了の笛
+            document.getElementById('game-container').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'flex';
+            document.getElementById('display-course').textContent = courseName;
+            document.getElementById('final-stats').textContent = `正解: ${score}問 / ミス: ${mistakes}回`;
+            
+            const accuracy = score / (score + mistakes || 1);
+            const speed = score / (initialTime / 60); 
+            let comment = "";
+            if (accuracy >= 0.95 && speed >= 10) comment = "【算数道場のマスター】<br>正確さもスピードもパーフェクト！この力があれば、どんな計算も怖くないね！";
+            else if (speed >= 12) comment = "【スーパー・スピードスター】<br>驚きの速さ！「からあげ」をもらう暇もないくらいの勢いだね。ミスを減らせばもっと強くなれるよ！";
+            else if (accuracy >= 0.95 && speed >= 5) comment = "【丁寧な努力家】<br>ミスがほとんどないね！一つひとつの問題をしっかり解けているのは素晴らしい才能だよ。";
+            else if (score >= 30) comment = "【不屈の努力家】<br>すごい問題数をこなしたね！そのがんばりが、君の計算力をムキムキにしているよ。";
+            else if (accuracy >= 0.8) comment = "【期待のニューヒーロー】<br>バランスよく解けているね！この調子で毎日練習すれば、きっとクラスNo.1になれるよ。";
+            else comment = "【ナイスチャレンジ！】<br>最後まで修行をやり遂げたことが素晴らしい！次は1問でも多く正解できるよう、繰り返し遊んでみてね。";
+            document.getElementById('result-comment').innerHTML = comment;
+        }
+    </script>
+</body>
+</html>
